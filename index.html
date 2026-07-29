@@ -1,10 +1,413 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Developer Portfolio</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ernest Nguyen — Android developer and creator of 2048 Mania.">
+  <meta name="theme-color" content="#11120f">
+  <title>Ernest Nguyen — Developer & Game Maker</title>
+  <style>
+    :root {
+      --ink: #171813;
+      --paper: #f4f0e7;
+      --muted: #696b61;
+      --line: rgba(23, 24, 19, .14);
+      --lime: #d8ff65;
+      --orange: #ff7a45;
+      --purple: #917cff;
+      --cyan: #78dce8;
+      --shadow: 0 24px 70px rgba(29, 30, 23, .14);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 8%, rgba(216,255,101,.25), transparent 26rem),
+        radial-gradient(circle at 92% 40%, rgba(145,124,255,.18), transparent 28rem),
+        var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+    .nav {
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 850;
+      letter-spacing: -.03em;
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 33px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--lime);
+      font-size: 13px;
+      transform: rotate(-4deg);
+    }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links .pill {
+      padding: 10px 16px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      color: var(--ink);
+    }
+    .hero {
+      min-height: calc(100vh - 80px);
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: clamp(40px, 7vw, 100px);
+      align-items: center;
+      padding: 70px 0 88px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 0 5px rgba(255,122,69,.15);
+    }
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(58px, 8vw, 112px);
+      line-height: .88;
+      letter-spacing: -.075em;
+      font-weight: 900;
+    }
+    h1 .accent {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--ink);
+    }
+    .hero-copy {
+      max-width: 620px;
+      margin: 30px 0 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2vw, 22px);
+      line-height: 1.55;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 22px;
+      border: 1px solid var(--ink);
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(23,24,19,.12); }
+    .btn.primary { background: var(--ink); color: white; }
+    .arrow { font-size: 20px; line-height: 0; }
+    .game-art {
+      position: relative;
+      min-height: 520px;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+    .orbit {
+      position: absolute;
+      inset: 7%;
+      border: 1px dashed rgba(23,24,19,.3);
+      border-radius: 50%;
+      animation: spin 28s linear infinite;
+    }
+    .orbit::before, .orbit::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      aspect-ratio: 1;
+      border-radius: 5px;
+      background: var(--purple);
+      top: 17%;
+      left: 4%;
+      transform: rotate(22deg);
+    }
+    .orbit::after { background: var(--cyan); top: 76%; left: 88%; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .phone {
+      position: relative;
+      z-index: 1;
+      width: min(340px, 80vw);
+      padding: 12px;
+      border: 2px solid var(--ink);
+      border-radius: 40px;
+      background: #151611;
+      box-shadow: 18px 24px 0 var(--lime), var(--shadow);
+      transform: rotate(4deg);
+      transition: transform .25s ease;
+    }
+    .phone-screen {
+      min-height: 590px;
+      padding: 28px 20px 22px;
+      border-radius: 29px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(216,255,101,.28), transparent 36%),
+        #f8f5ec;
+    }
+    .phone-top { display: flex; justify-content: space-between; align-items: center; }
+    .mini-logo { font-size: 20px; font-weight: 950; letter-spacing: -.06em; }
+    .mini-badge {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: var(--lime);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+    .game-title { margin: 58px 0 24px; font-size: 47px; line-height: .85; letter-spacing: -.07em; font-weight: 950; }
+    .game-title span { color: var(--orange); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 9px;
+      border-radius: 16px;
+      background: #d7d1c5;
+    }
+    .tile {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: #e7e1d6;
+      font-weight: 950;
+      font-size: clamp(13px, 3vw, 20px);
+      transition: transform .18s;
+    }
+    .tile.filled:hover { transform: scale(1.08) rotate(-3deg); }
+    .t2 { background: #fff; }
+    .t4 { background: var(--lime); }
+    .t8 { background: var(--cyan); }
+    .t16 { background: #ffd267; }
+    .t32 { background: var(--orange); color: white; }
+    .t64 { background: var(--purple); color: white; }
+    .t128 { background: var(--ink); color: var(--lime); font-size: 17px; }
+    .score-row { display: flex; gap: 8px; margin-top: 16px; }
+    .score {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .score b { display: block; margin-top: 2px; color: var(--lime); font-size: 19px; letter-spacing: 0; }
+    section { padding: 108px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 46px; }
+    h2 { margin: 0; font-size: clamp(42px, 6vw, 76px); line-height: .95; letter-spacing: -.06em; }
+    .section-head p { max-width: 430px; margin: 0; color: var(--muted); line-height: 1.65; }
+    .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+      min-height: 240px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255,255,255,.38);
+    }
+    .card:nth-child(2) { background: var(--lime); }
+    .card:nth-child(3) { background: var(--purple); color: white; }
+    .card-number { font-size: 12px; font-weight: 900; letter-spacing: .12em; opacity: .65; }
+    .card h3 { margin: 30px 0 8px; font-size: 27px; letter-spacing: -.04em; }
+    .card p { margin: 0; color: inherit; opacity: .72; line-height: 1.5; font-size: 14px; }
+    .profile {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .profile-label { color: var(--muted); font-size: 13px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .profile-copy h2 { max-width: 780px; }
+    .profile-copy > p { max-width: 690px; margin: 28px 0; color: var(--muted); font-size: 19px; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 9px; }
+    .tag { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 750; }
+    footer { padding: 38px 0; border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 13px; }
+    .footer-inner a { font-weight: 750; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 80px; }
+      .game-art { min-height: 700px; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .profile { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 24px, 1180px); }
+      .nav { min-height: 68px; }
+      .nav-links a:not(.pill) { display: none; }
+      .hero { min-height: auto; padding: 64px 0 80px; }
+      h1 { font-size: clamp(54px, 19vw, 80px); }
+      .game-art { min-height: 610px; }
+      .phone { width: 292px; box-shadow: 11px 16px 0 var(--lime), var(--shadow); }
+      .phone-screen { min-height: 510px; }
+      .game-title { margin-top: 38px; font-size: 40px; }
+      section { padding: 76px 0; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 20px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .card { min-height: 200px; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .orbit { animation: none; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-    <h1>Welcome to my developer page!</h1>
-    <p>Check out my games on the Google Play Store.</p>
+  <header class="shell">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="Ernest Nguyen, home">
+        <span class="brand-mark">EN</span>
+        Ernest Nguyen
+      </a>
+      <div class="nav-links">
+        <a href="#game">The game</a>
+        <a href="#about">About</a>
+        <a class="pill" href="https://github.com/ErnestTrung" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero shell">
+      <div>
+        <p class="eyebrow">Independent Android developer</p>
+        <h1>Small tiles.<span class="accent">Big ideas.</span></h1>
+        <p class="hero-copy">I’m Ernest, a developer who builds playful, polished experiences. My current project is <strong>2048 Mania</strong> — a fresh take on the number-merging classic.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://www.youtube.com/watch?v=xXiBd9ABYHI" target="_blank" rel="noreferrer">Watch the trailer <span class="arrow">↗</span></a>
+          <a class="btn" href="#game">Explore the game <span class="arrow">↓</span></a>
+        </div>
+      </div>
+
+      <div class="game-art" aria-label="Stylized preview of 2048 Mania">
+        <div class="orbit" aria-hidden="true"></div>
+        <div class="phone" id="phone">
+          <div class="phone-screen">
+            <div class="phone-top">
+              <span class="mini-logo">2048M</span>
+              <span class="mini-badge">DAILY +120 XP</span>
+            </div>
+            <div class="game-title">MERGE.<br><span>LEVEL UP.</span></div>
+            <div class="grid" aria-hidden="true">
+              <span class="tile t2 filled">2</span><span class="tile t4 filled">4</span><span class="tile"></span><span class="tile t8 filled">8</span>
+              <span class="tile"></span><span class="tile t16 filled">16</span><span class="tile t16 filled">16</span><span class="tile"></span>
+              <span class="tile t32 filled">32</span><span class="tile"></span><span class="tile t64 filled">64</span><span class="tile t128 filled">128</span>
+              <span class="tile t4 filled">4</span><span class="tile t8 filled">8</span><span class="tile"></span><span class="tile t2 filled">2</span>
+            </div>
+            <div class="score-row">
+              <div class="score">Score <b>24,560</b></div>
+              <div class="score">Level <b>18</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="game">
+      <div class="shell">
+        <div class="section-head">
+          <h2>More than<br>one way to merge.</h2>
+          <p>2048 Mania expands a familiar puzzle into a game you can enjoy for one minute or settle into for a long high-score run.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="card"><span class="card-number">01 / CLASSIC</span><div><h3>The original challenge</h3><p>Clean, strategic number merging on the iconic 4×4 board.</p></div></article>
+          <article class="card"><span class="card-number">02 / MANIA</span><div><h3>Go beyond 2048</h3><p>A bigger, more forgiving board built for ambitious scores and long runs.</p></div></article>
+          <article class="card"><span class="card-number">03 / BLOCKFALL</span><div><h3>Merge from above</h3><p>Drop, place and combine blocks in a faster, more tactile mode.</p></div></article>
+          <article class="card"><span class="card-number">04 / PUZZLES</span><div><h3>A quick brain break</h3><p>Hand-sized challenges, daily missions and progression to keep every session fresh.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="profile shell">
+        <div class="profile-label">About the developer</div>
+        <div class="profile-copy">
+          <h2>I build games with personality and systems with purpose.</h2>
+          <p>I’m Ernest Nguyen, an Android developer focused on game design, thoughtful interfaces and the small details that make software satisfying to use. 2048 Mania is where those interests meet: familiar at first glance, deeper with every swipe.</p>
+          <div class="tags" aria-label="Skills and interests">
+            <span class="tag">Android</span>
+            <span class="tag">Game design</span>
+            <span class="tag">UI / UX</span>
+            <span class="tag">Progression systems</span>
+            <span class="tag">AI & software</span>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/ErnestTrung" target="_blank" rel="noreferrer">See my work on GitHub <span class="arrow">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner shell">
+      <span>© <span id="year"></span> Ernest Nguyen. Built with care and many merges.</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const phone = document.getElementById("phone");
+    const art = phone.closest(".game-art");
+    if (matchMedia("(pointer: fine)").matches) {
+      art.addEventListener("pointermove", (event) => {
+        const box = art.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - .5;
+        const y = (event.clientY - box.top) / box.height - .5;
+        phone.style.transform = `rotate(${4 + x * 4}deg) translate(${x * 8}px, ${y * 8}px)`;
+      });
+      art.addEventListener("pointerleave", () => phone.style.transform = "rotate(4deg)");
+    }
+  </script>
 </body>
 </html>
